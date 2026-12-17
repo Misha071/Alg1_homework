@@ -13,9 +13,10 @@ for _ in range(n - 1):
     tree[b].append(a)
 
 answer = 0
+stack = [(0, -1, 0)]
 
-def dfs(node, parent, cats_in_row):
-    global answer
+while stack:
+    node, parent, cats_in_row = stack.pop()
 
     if cats[node] == 1:
         cats_in_row += 1
@@ -23,7 +24,7 @@ def dfs(node, parent, cats_in_row):
         cats_in_row = 0
 
     if cats_in_row > m:
-        return
+        continue
 
     is_leaf = True
 
@@ -32,11 +33,9 @@ def dfs(node, parent, cats_in_row):
             continue
 
         is_leaf = False
-
-        dfs(child, node, cats_in_row)
+        stack.append((child, node, cats_in_row))
 
     if is_leaf:
         answer += 1
 
-dfs(0, -1, 0)
 print(answer)
