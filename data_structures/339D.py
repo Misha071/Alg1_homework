@@ -1,50 +1,49 @@
+import sys
+
+input = sys.stdin.readline
+
 n, m = map(int, input().split())
-N = 2 ** n
+N = 1 << n
 
 a = list(map(int, input().split()))
 
-tree = [0] * (4 * N)
+tree = [0] * N + a
 
+# Построение дерева снизу вверх
+level = N >> 1
+use_or = True
 
-def build(v, tl, tr, h):
-    if tl == tr:
-        tree[v] = a[tl]
-        return
-
-    tm = (tl + tr) // 2
-
-    build(2 * v, tl, tm, h - 1)
-    build(2 * v + 1, tm + 1, tr, h - 1)
-
-    if h % 2 == 1:
-        tree[v] = tree[2 * v] | tree[2 * v + 1]
+while level:
+    if use_or:
+        for i in range(level, level * 2):
+            tree[i] = tree[2 * i] | tree[2 * i + 1]
     else:
-        tree[v] = tree[2 * v] ^ tree[2 * v + 1]
+        for i in range(level, level * 2):
+            tree[i] = tree[2 * i] ^ tree[2 * i + 1]
 
+    use_or = not use_or
+    level >>= 1
 
-def update(v, tl, tr, pos, new_value, h):
-    if tl == tr:
-        tree[v] = new_value
-        return
-
-    tm = (tl + tr) // 2
-
-    if pos <= tm:
-        update(2 * v, tl, tm, pos, new_value, h - 1)
-    else:
-        update(2 * v + 1, tm + 1, tr, pos, new_value, h - 1)
-
-    if h % 2 == 1:
-        tree[v] = tree[2 * v] | tree[2 * v + 1]
-    else:
-        tree[v] = tree[2 * v] ^ tree[2 * v + 1]
-
-
-build(1, 0, N - 1, n)
+answers = []
 
 for _ in range(m):
     p, b = map(int, input().split())
 
-    update(1, 0, N - 1, p - 1, b, n)
+    i = N + p - 1
+    tree[i] = b
 
-    print(tree[1])
+    i >>= 1
+    use_or = True
+
+    while i:
+        if use_or:
+            tree[i] = tree[2 * i] | tree[2 * i + 1]
+        else:
+            tree[i] = tree[2 * i] ^ tree[2 * i + 1]
+
+        use_or = not use_or
+        i >>= 1
+
+    answers.append(str(tree[1]))
+
+sys.stdout.write("\n".join(answers))
